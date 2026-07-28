@@ -1,0 +1,51 @@
+name: CI/CD Pipeline
+
+# This section tells GitHub exactly WHEN to run this pipeline.
+# In this case, it runs every time you 'push' code to the 'main' branch,
+# or when you create a Pull Request targeting the 'main' branch.
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+# A pipeline consists of one or more 'jobs' that run in the cloud.
+jobs:
+  # We are defining a job named 'build-and-test'
+  build-and-test:
+    # This specifies the operating system the cloud runner will use
+    runs-on: ubuntu-latest
+
+    # These are the step-by-step instructions for the cloud server
+    steps:
+    # Step 1: Download your code from the GitHub repository onto the cloud server
+    - name: Check out repository
+      uses: actions/checkout@v4
+
+    # Step 2: Install Python on the cloud server
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+        # This automatically caches your pip downloads to make future runs faster
+        cache: 'pip'
+
+    # Step 3: Install the required libraries for your app
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    # Step 4: Run a basic syntax check (Linting)
+    # This ensures there are no obvious typos or crash-inducing errors in your Python files
+    - name: Check for syntax errors
+      run: |
+        pip install flake8
+        # Stop the build if there are Python syntax errors or undefined names
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    # Step 5: Test the Docker Build
+    # This proves that your Dockerfile is valid and successfully compiles
+    - name: Test Docker Build
+      run: |
+        docker build -t local-rag-chatbot:test .

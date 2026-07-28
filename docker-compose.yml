@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  chatbot:
+    build: .
+    container_name: rag_chatbot
+    ports:
+      - "8501:8501"
+    environment:
+      # Tell the chatbot to look for Ollama inside the docker network
+      - OLLAMA_BASE_URL=http://ollama:11434
+    depends_on:
+      - ollama
+    volumes:
+      # Persist the ChromaDB vector store
+      - ./chroma_db:/app/chroma_db
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    # Port 11434 is removed from host mapping to prevent conflict with local Windows Ollama
+    volumes:
+      # Persist downloaded models
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    # ---------------------------------------------------------
+    # GPU ACCELERATION (Optional)
+    # Uncomment the 'deploy' block below if you have an NVIDIA 
+    # GPU and the NVIDIA Container Toolkit installed.
+    # ---------------------------------------------------------
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_data:

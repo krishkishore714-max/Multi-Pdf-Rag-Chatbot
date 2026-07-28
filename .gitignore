@@ -1,0 +1,32 @@
+# Environment variables (contains API keys — NEVER push this)
+.env
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+
+# ChromaDB local database
+chroma_db/
+chroma_db_groq/
+
+# Streamlit secrets (contains API keys)
+.streamlit/secrets.toml
+
+# PDF documents (too large for Git)
+*.pdf
+
+# Temporary files
+temp.pdf
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Virtual Environment
+venv/
+.venv/
+env/
