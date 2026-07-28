@@ -49,7 +49,14 @@ class GroqRAGChain:
         self.enable_reranking = enable_reranking
         self.rerank_top_n = rerank_top_n
 
-        self.search_tool = DuckDuckGoSearchRun() if enable_web_search else None
+        if enable_web_search:
+            try:
+                self.search_tool = DuckDuckGoSearchRun()
+            except Exception as e:
+                logger.warning(f"DuckDuckGo search tool initialization failed: {e}")
+                self.search_tool = None
+        else:
+            self.search_tool = None
 
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", (

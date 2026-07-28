@@ -22,8 +22,15 @@ class RAGChain:
         self.enable_reranking = enable_reranking
         self.rerank_top_n = rerank_top_n
         
-        # Initialize DuckDuckGo search tool
-        self.search_tool = DuckDuckGoSearchRun() if enable_web_search else None
+        # Initialize DuckDuckGo search tool safely
+        if enable_web_search:
+            try:
+                self.search_tool = DuckDuckGoSearchRun()
+            except Exception as e:
+                logger.warning(f"DuckDuckGo search tool initialization failed: {e}")
+                self.search_tool = None
+        else:
+            self.search_tool = None
 
         self.prompt = ChatPromptTemplate.from_messages([
             ("system", (
