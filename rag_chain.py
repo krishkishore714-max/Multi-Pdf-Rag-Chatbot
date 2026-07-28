@@ -5,7 +5,10 @@ from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
-from langchain_community.tools import DuckDuckGoSearchRun
+try:
+    from langchain_community.tools import DuckDuckGoSearchRun
+except Exception:
+    DuckDuckGoSearchRun = None
 from config import DEFAULT_LLM_MODEL, DEFAULT_TEMPERATURE, DEFAULT_TOP_K, DEFAULT_ENABLE_RERANKING, DEFAULT_RERANK_TOP_N, OLLAMA_BASE_URL
 from reranker import get_reranker
 

@@ -10,7 +10,10 @@ from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import RunnableLambda
 from langchain_core.output_parsers import StrOutputParser
-from langchain_community.tools import DuckDuckGoSearchRun
+try:
+    from langchain_community.tools import DuckDuckGoSearchRun
+except Exception:
+    DuckDuckGoSearchRun = None
 from reranker import get_reranker
 
 logger = logging.getLogger(__name__)
@@ -49,7 +52,7 @@ class GroqRAGChain:
         self.enable_reranking = enable_reranking
         self.rerank_top_n = rerank_top_n
 
-        if enable_web_search:
+        if enable_web_search and DuckDuckGoSearchRun is not None:
             try:
                 self.search_tool = DuckDuckGoSearchRun()
             except Exception as e:
