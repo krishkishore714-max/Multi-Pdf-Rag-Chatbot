@@ -19,7 +19,8 @@ chroma_db_groq/
 # Temporary files
 temp.pdf
 
-# Jupyter notebook checkpoints
+# Jupyter notebooks & checkpoints
+*.ipynb
 .ipynb_checkpoints/
 
 # IDE settings
