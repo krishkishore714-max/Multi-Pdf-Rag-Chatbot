@@ -320,16 +320,22 @@ with col_clear:
         st.rerun()
 
 # --- Initialize Groq RAG Chain ---
-rag_chain = GroqRAGChain(
-    groq_api_key=groq_api_key,
-    model=selected_model,
-    temperature=temperature,
-    k=top_k,
-    enable_web_search=enable_web_search,
-    enable_reranking=enable_reranking,
-    rerank_top_n=rerank_top_n
-)
-rag_chain.build(vectorstore_obj)
+rag_chain = None
+if groq_api_key:
+    try:
+        rag_chain = GroqRAGChain(
+            groq_api_key=groq_api_key,
+            model=selected_model,
+            temperature=temperature,
+            k=top_k,
+            enable_web_search=enable_web_search,
+            enable_reranking=enable_reranking,
+            rerank_top_n=rerank_top_n
+        )
+        rag_chain.build(vectorstore_obj)
+    except Exception as e:
+        st.error(f"❌ Failed to initialize Groq API client: {e}")
+        st.stop()
 
 # Render Chat History
 for message in st.session_state.messages:
@@ -343,6 +349,10 @@ for message in st.session_state.messages:
 
 # Chat Input Handler
 if prompt := st.chat_input("Ask a question about your documents..."):
+    if not rag_chain:
+        st.error("Please enter a valid Groq API Key in the sidebar to ask questions.")
+        st.stop()
+
     # Format chat history for LangChain prompt
     formatted_history = []
     for msg in st.session_state.messages:
@@ -358,27 +368,31 @@ if prompt := st.chat_input("Ask a question about your documents..."):
 
     # Generate assistant response
     with st.chat_message("assistant"):
-        with st.status("🔍 Analyzing documents & generating response...", expanded=True) as status_box:
-            context_dict, metadata = rag_chain.prepare_context(prompt, formatted_history)
-            status_box.update(label="⚡ Streaming Groq response...", state="running")
+        try:
+            with st.status("🔍 Analyzing documents & generating response...", expanded=True) as status_box:
+                context_dict, metadata = rag_chain.prepare_context(prompt, formatted_history)
+                status_box.update(label="⚡ Streaming Groq response...", state="running")
 
-        # Stream response
-        response_placeholder = st.empty()
-        full_response = ""
-        for chunk in rag_chain.stream_response(context_dict):
-            full_response += chunk
-            response_placeholder.markdown(full_response + "▌")
+            # Stream response
+            response_placeholder = st.empty()
+            full_response = ""
+            for chunk in rag_chain.stream_response(context_dict):
+                full_response += chunk
+                response_placeholder.markdown(full_response + "▌")
 
-        response_placeholder.markdown(full_response)
+            response_placeholder.markdown(full_response)
 
-        # Show pipeline timing breakdown
-        if metadata.get("steps"):
-            with st.expander("⚡ Pipeline Timing Breakdown"):
-                for step in metadata["steps"]:
-                    st.caption(f"**{step['name']}** ({step['time_ms']}ms) — {step['detail']}")
+            # Show pipeline timing breakdown
+            if metadata.get("steps"):
+                with st.expander("⚡ Pipeline Timing Breakdown"):
+                    for step in metadata["steps"]:
+                        st.caption(f"**{step['name']}** ({step['time_ms']}ms) — {step['detail']}")
 
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": full_response,
-        "metadata": metadata
-    })
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": full_response,
+                "metadata": metadata
+            })
+        except Exception as e:
+            st.error(f"⚠️ Groq API Streaming Error: {e}")
+            st.info("💡 Please verify your Groq API key or check your rate limits at https://console.groq.com")
