@@ -8,8 +8,12 @@ python-dotenv>=1.0
 streamlit>=1.38
 requests>=2.31
 duckduckgo-search>=6.0
+ddgs
 flashrank>=0.2
 langchain-groq>=0.2
 langchain-huggingface>=0.1
 sentence-transformers>=2.2
+torch
+torchvision
+
 
